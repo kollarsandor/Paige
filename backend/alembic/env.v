@@ -1,9 +1,7 @@
 module alembic
 
 import vsupport
-import core
-import json2
-import os
+import backend.alembic.versions
 
 const migration_version = '001'
 
@@ -35,7 +33,7 @@ pub fn current_version(mut db vsupport.DbSession) !string {
 }
 
 pub fn upgrade(mut db vsupport.DbSession) ! {
-	statements := initial_schema_statements()
+	statements := versions.initial_schema_statements()
 	for stmt in statements {
 		vsupport.db_exec(mut db, stmt, [])!
 	}

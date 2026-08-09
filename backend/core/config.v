@@ -106,9 +106,10 @@ pub fn load_settings() !AppSettings {
 	if app_log_level !in ['debug', 'info', 'warning', 'error', 'critical'] {
 		return error('APP_LOG_LEVEL must be one of debug/info/warning/error/critical, got: ${app_log_level}')
 	}
-	database_url := vsupport.env_or('DATABASE_URL', '')
+	database_url_sync := vsupport.env_or('DATABASE_URL_SYNC', '')
+	database_url := vsupport.env_or('DATABASE_URL', database_url_sync)
 	if database_url == '' {
-		return error('DATABASE_URL is required')
+		return error('A PostgreSQL connection is required. Configure DATABASE_URL or DATABASE_URL_SYNC.')
 	}
 	return AppSettings{
 		app_name: vsupport.env_or('APP_NAME', 'AgentOS')
@@ -122,7 +123,7 @@ pub fn load_settings() !AppSettings {
 		app_cors_origins: vsupport.env_or('APP_CORS_ORIGINS', 'http://localhost:3000')
 
 		database_url: database_url
-		database_url_sync: vsupport.env_or('DATABASE_URL_SYNC', '')
+		database_url_sync: database_url_sync
 		database_pool_size: vsupport.env_int('DATABASE_POOL_SIZE', 20)
 		database_max_overflow: vsupport.env_int('DATABASE_MAX_OVERFLOW', 40)
 		database_pool_timeout: vsupport.env_int('DATABASE_POOL_TIMEOUT', 30)

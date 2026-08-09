@@ -2,6 +2,7 @@
 module core
 
 import vsupport
+import backend.alembic
 
 pub struct Base {}
 
@@ -13,6 +14,14 @@ pub fn init_database() ! {
 	}
 	vsupport.db_connect(settings().async_database_url())!
 	core_database_initialized = true
+}
+
+pub fn migrate_database() ! {
+	mut session := get_db()!
+	defer {
+		vsupport.db_close(mut session) or {}
+	}
+	alembic.run_migrations(mut session)!
 }
 
 pub fn get_db() !&vsupport.DbSession {

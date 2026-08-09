@@ -51,6 +51,12 @@ pub fn create_app() &vsupport.App {
 fn startup_hook() {
 	cfg := core.settings()
 	core.get_logger('main').info('AgentOS starting up', 'env', cfg.app_env, 'version', '1.0.0')
+	core.init_database() or {
+		panic('Database initialization failed: ${err.msg()}')
+	}
+	core.migrate_database() or {
+		panic('Database migration failed: ${err.msg()}')
+	}
 	if !core.check_db_health() {
 		panic('Database health check failed at startup.')
 	}
